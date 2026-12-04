@@ -1200,20 +1200,27 @@ function renderCategoryFilter() {
     const container = document.getElementById("filter-container");
     if (!container) return;
 
+    const isInfoCat = (cat) => (cat.slug || "").toLowerCase() === "info" || (cat.name || "").toUpperCase().includes("INFO");
+    const infoCategories = allCategories.filter(isInfoCat);
+    const otherCategories = allCategories.filter(cat => !isInfoCat(cat));
+
+    const renderCatBtn = (cat) => {
+        const catKey = `cat_${cat.slug.replace(/-/g, "_")}`;
+        const localizedName = t(catKey) !== catKey ? t(catKey) : cat.name;
+        return `
+            <button type="button" class="filter-option ${cat.id === activeCategoryId ? "active" : ""}" data-id="${cat.id}">
+                ${localizedName}
+            </button>
+        `;
+    };
+
     container.innerHTML = `
         <div class="category-pills" role="tablist">
+            ${infoCategories.map(renderCatBtn).join("")}
             <button type="button" class="filter-option ${activeCategoryId === "ALL" ? "active" : ""}" data-id="ALL">
                 ${t("cat_all")}
             </button>
-            ${allCategories.map(cat => {
-                const catKey = `cat_${cat.slug.replace(/-/g, "_")}`;
-                const localizedName = t(catKey) !== catKey ? t(catKey) : cat.name;
-                return `
-                    <button type="button" class="filter-option ${cat.id === activeCategoryId ? "active" : ""}" data-id="${cat.id}">
-                        ${localizedName}
-                    </button>
-                `;
-            }).join("")}
+            ${otherCategories.map(renderCatBtn).join("")}
         </div>
     `;
 
