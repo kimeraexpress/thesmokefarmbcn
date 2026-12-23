@@ -12,6 +12,7 @@
     <link rel="preload" as="image" href="./assets/logo-badge.png">
     <link rel="stylesheet" href="./css/main.css">
     <link rel="stylesheet" href="./css/landing.css">
+    <script src="./js/utils/holiday-standby.js" data-base="."></script>
 </head>
 <body>
     <!-- Intro Natalizia Animata (Canvas 60fps - 100% Compatibile con Risparmio Energetico iOS e Mobile) -->
@@ -189,6 +190,7 @@
             applyLang(savedLang);
 
             // --- Intro Natalizia Luxury (Canvas 60fps Fullscreen Responsivo - 100% Autoplay anche in Risparmio Energetico iOS) ---
+            if (window.TSF_HOLIDAY_STANDBY) return;
             const introOverlay = document.getElementById("intro-overlay");
             const introCanvas = document.getElementById("intro-canvas");
 
