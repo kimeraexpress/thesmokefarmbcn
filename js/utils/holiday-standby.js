@@ -68,7 +68,7 @@
             margin: 0 !important;
             padding: 0 !important;
         }
-        body > *:not(#tsf-holiday-standby) {
+        body > *:not(#tsf-holiday-standby):not(#intro-overlay) {
             visibility: hidden !important;
             opacity: 0 !important;
             pointer-events: none !important;
@@ -80,7 +80,7 @@
             width: 100dvw;
             height: 100vh;
             height: 100dvh;
-            z-index: 2147483647;
+            z-index: 99990;
             background-color: #000000;
             display: flex;
             flex-direction: column;
