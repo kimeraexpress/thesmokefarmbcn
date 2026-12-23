@@ -38,8 +38,8 @@
         }
     };
 
-    // Assicura che Cormorant Garamond italic 600 sia caricato subito
-    if (!document.querySelector('link[href*="Cormorant+Garamond:ital,wght@1,600"]')) {
+    // Assicura che il font del logo (Bangers) sia caricato subito
+    if (!document.querySelector('link[href*="family=Bangers"]')) {
         const pre1 = document.createElement("link");
         pre1.rel = "preconnect";
         pre1.href = "https://fonts.googleapis.com";
@@ -53,7 +53,7 @@
 
         const fontLink = document.createElement("link");
         fontLink.rel = "stylesheet";
-        fontLink.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap";
+        fontLink.href = "https://fonts.googleapis.com/css2?family=Bangers&display=swap";
         document.head.appendChild(fontLink);
     }
 
@@ -188,16 +188,50 @@
             box-shadow: 0 0 28px rgba(224, 180, 107, 0.55), 0 0 60px rgba(180, 42, 54, 0.2);
             background-color: #000000;
         }
+        .tsf-logo-wrap {
+            position: relative;
+            display: inline-block;
+            font-family: "Bangers", Impact, "Arial Black", sans-serif;
+            font-weight: 400;
+            letter-spacing: 0.055em;
+            line-height: 1.08;
+            white-space: nowrap;
+        }
+        .tsf-logo-stroke {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            color: #080808;
+            -webkit-text-stroke: 0.14em #080808;
+            text-shadow: 0 0.05em 0 #080808;
+            filter: drop-shadow(0 0 1.2px #8b6738) drop-shadow(0 0 10px rgba(224, 180, 107, 0.5));
+            paint-order: stroke fill;
+            pointer-events: none;
+            user-select: none;
+        }
+        .tsf-logo-wrap.smoke .tsf-logo-stroke {
+            filter: drop-shadow(0 0 1.1px #6c5d48) drop-shadow(0 0 8px rgba(240, 224, 190, 0.28));
+        }
+        .tsf-logo-fill {
+            position: relative;
+            z-index: 2;
+            display: inline-block;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .tsf-logo-wrap.gold .tsf-logo-fill {
+            background-image: linear-gradient(180deg, #fff8dc 0%, #f3cf7c 28%, #c99238 55%, #f8dfa0 82%, #d4a14c 100%);
+        }
+        .tsf-logo-wrap.smoke .tsf-logo-fill {
+            background-image: linear-gradient(180deg, #ffffff 0%, #f0f0f0 35%, #cdcdcd 65%, #f5f5f5 100%);
+        }
         .tsf-standby-title {
-            font-family: "Cormorant Garamond", Georgia, serif;
-            font-style: italic;
-            font-weight: 600;
-            font-size: clamp(2.15rem, 8.5vw, 3.6rem);
-            letter-spacing: 0.08em;
-            line-height: 1.1;
-            color: #f0cb85;
-            text-shadow: 0 0 22px rgba(224, 180, 107, 0.75);
-            margin: 0.25rem 0 0;
+            font-family: "Bangers", Impact, "Arial Black", sans-serif;
+            font-size: clamp(2.65rem, 11vw, 4.4rem);
+            line-height: 1.04;
+            margin: 0.2rem 0 0;
         }
         .tsf-standby-divider {
             display: flex;
@@ -209,7 +243,7 @@
         }
         .tsf-standby-divider-line {
             flex: 1;
-            height: 1.5px;
+            height: 1.8px;
             background: linear-gradient(90deg, rgba(224, 180, 107, 0) 0%, rgba(224, 180, 107, 0.9) 100%);
             box-shadow: 0 0 10px rgba(224, 180, 107, 0.6);
         }
@@ -223,27 +257,21 @@
             filter: drop-shadow(0 0 8px rgba(255, 226, 138, 0.9));
         }
         .tsf-standby-message {
-            font-family: "Cormorant Garamond", Georgia, serif;
-            font-style: italic;
-            font-weight: 600;
-            font-size: clamp(1.35rem, 5vw, 1.9rem);
-            letter-spacing: 0.03em;
-            line-height: 1.3;
-            color: #f0cb85;
-            text-shadow: 0 0 18px rgba(224, 180, 107, 0.7);
-            max-width: 520px;
+            font-family: "Bangers", Impact, "Arial Black", sans-serif;
+            font-size: clamp(1.55rem, 6vw, 2.25rem);
+            line-height: 1.18;
+            max-width: 540px;
             margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.15rem;
         }
         .tsf-standby-backsoon {
-            font-family: "Cormorant Garamond", Georgia, serif;
-            font-style: italic;
-            font-weight: 600;
-            font-size: clamp(1.6rem, 6vw, 2.3rem);
-            letter-spacing: 0.06em;
-            line-height: 1.2;
-            color: #ffe29b;
-            text-shadow: 0 0 22px rgba(224, 180, 107, 0.85);
-            margin: 0.35rem 0 0;
+            font-family: "Bangers", Impact, "Arial Black", sans-serif;
+            font-size: clamp(2.1rem, 8.2vw, 3rem);
+            line-height: 1.08;
+            margin: 0.45rem 0 0;
         }
         .tsf-standby-footer {
             position: absolute;
@@ -337,11 +365,38 @@
 
         document.body.appendChild(overlay);
 
+        function createLogoSpan(text, variant) {
+            const wrap = document.createElement("span");
+            wrap.className = `tsf-logo-wrap ${variant}`;
+            const stroke = document.createElement("span");
+            stroke.className = "tsf-logo-stroke";
+            stroke.setAttribute("aria-hidden", "true");
+            stroke.textContent = text;
+            const fill = document.createElement("span");
+            fill.className = "tsf-logo-fill";
+            fill.textContent = text;
+            wrap.appendChild(stroke);
+            wrap.appendChild(fill);
+            return wrap;
+        }
+
+        function setLogoText(el, text, variant) {
+            el.innerHTML = "";
+            el.appendChild(createLogoSpan(text, variant));
+        }
+
+        function setLogoLines(el, htmlLines, variant) {
+            el.innerHTML = "";
+            htmlLines.split("<br>").forEach((line) => {
+                el.appendChild(createLogoSpan(line, variant));
+            });
+        }
+
         function applyLang(lang) {
             const dict = COPY[lang] || COPY.it;
-            document.getElementById("tsf-standby-title").textContent = dict.title;
-            document.getElementById("tsf-standby-message").innerHTML = dict.message;
-            document.getElementById("tsf-standby-backsoon").textContent = dict.backSoon;
+            setLogoText(document.getElementById("tsf-standby-title"), dict.title, "gold");
+            setLogoLines(document.getElementById("tsf-standby-message"), dict.message, "smoke");
+            setLogoText(document.getElementById("tsf-standby-backsoon"), dict.backSoon, "gold");
             document.getElementById("tsf-standby-footer").textContent = dict.legal;
 
             overlay.querySelectorAll(".tsf-standby-lang-btn").forEach((btn) => {

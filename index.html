@@ -7,7 +7,7 @@
     <link rel="icon" type="image/png" href="./assets/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Cormorant+Garamond:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="./assets/logo-christmas.jpg">
     <link rel="preload" as="image" href="./assets/logo-badge.png">
     <link rel="stylesheet" href="./css/main.css">
@@ -193,7 +193,7 @@
             const introOverlay = document.getElementById("intro-overlay");
             const introCanvas = document.getElementById("intro-canvas");
 
-            const INTRO_STORAGE_KEY = "tsf_intro_seen_xmas2026_v3";
+            const INTRO_STORAGE_KEY = "tsf_intro_seen_xmas2026_v4";
             let introDone = false;
 
             const INTRO_COPY = {
@@ -384,10 +384,65 @@
                     return lines;
                 }
 
-                function drawCenteredWrapped(text, cx, startY, maxWidth, lineHeight) {
+                // Precarica il font del logo (Bangers) per rendering nitido sul canvas
+                if (document.fonts && document.fonts.load) {
+                    document.fonts.load('400 48px "Bangers"').catch(() => {});
+                }
+
+                // Disegna testo con lo stesso identico stile 3D metallico/sticker del logo "THE SMOKE FARM BCN"
+                function drawLogoText(text, x, y, fontSize, variant = "gold") {
+                    ctx.save();
+                    ctx.font = `400 ${fontSize}px "Bangers", Impact, "Arial Black", sans-serif`;
+                    if ("letterSpacing" in ctx) ctx.letterSpacing = `${Math.max(1.2, fontSize * 0.055)}px`;
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "top";
+                    ctx.lineJoin = "round";
+                    ctx.miterLimit = 2;
+
+                    const outerStroke = Math.max(4.5, fontSize * 0.22);
+                    const innerStroke = Math.max(2.8, fontSize * 0.13);
+
+                    // 1. Sottile bordo esterno bronzo-oro (effetto sticker del logo) + bagliore morbido
+                    ctx.shadowColor = variant === "gold" ? "rgba(224, 180, 107, 0.55)" : "rgba(240, 224, 190, 0.28)";
+                    ctx.shadowBlur = Math.max(8, fontSize * 0.28);
+                    ctx.strokeStyle = variant === "gold" ? "#8b6738" : "#6c5d48";
+                    ctx.lineWidth = outerStroke;
+                    ctx.strokeText(text, x, y + fontSize * 0.045);
+
+                    // 2. Contorno nero spesso 3D (stile cartoon/graffiti del logo)
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = "#080808";
+                    ctx.lineWidth = innerStroke;
+                    ctx.strokeText(text, x, y + fontSize * 0.04);
+                    ctx.strokeText(text, x, y);
+
+                    // 3. Gradiente metallico verticale oro ("THE"/"FARM"/"BCN") o fumo bianco-argento ("SMOKE")
+                    const grad = ctx.createLinearGradient(0, y, 0, y + fontSize * 0.96);
+                    if (variant === "gold") {
+                        grad.addColorStop(0.0, "#fff8dc");
+                        grad.addColorStop(0.28, "#f3cf7c");
+                        grad.addColorStop(0.55, "#c99238");
+                        grad.addColorStop(0.82, "#f8dfa0");
+                        grad.addColorStop(1.0, "#d4a14c");
+                    } else {
+                        grad.addColorStop(0.0, "#ffffff");
+                        grad.addColorStop(0.35, "#f0f0f0");
+                        grad.addColorStop(0.65, "#cdcdcd");
+                        grad.addColorStop(1.0, "#f5f5f5");
+                    }
+                    ctx.fillStyle = grad;
+                    ctx.fillText(text, x, y);
+                    ctx.restore();
+                }
+
+                function drawLogoWrapped(text, cx, startY, maxWidth, fontSize, lineHeight, variant = "gold") {
+                    ctx.save();
+                    ctx.font = `400 ${fontSize}px "Bangers", Impact, "Arial Black", sans-serif`;
+                    if ("letterSpacing" in ctx) ctx.letterSpacing = `${Math.max(1.2, fontSize * 0.055)}px`;
                     const lines = wrapLines(text, maxWidth);
+                    ctx.restore();
                     for (let i = 0; i < lines.length; i++) {
-                        ctx.fillText(lines[i], cx, startY + i * lineHeight);
+                        drawLogoText(lines[i], cx, startY + i * lineHeight, fontSize, variant);
                     }
                     return startY + lines.length * lineHeight;
                 }
@@ -608,16 +663,16 @@
                         ctx.restore();
                     }
 
-                    // 6. Messaggio Natalizio Responsivo (stesso identico font corsivo dorato del video originale: Cormorant Garamond italic 600)
-                    const maxTextW = isPortrait ? Math.min(W - 36, 520) : Math.min(W * 0.76, 860);
-                    const titleSize = isPortrait ? Math.max(30, Math.min(46, W * 0.098)) : Math.max(44, Math.min(64, W * 0.046));
-                    const leadSize = isPortrait ? Math.max(21, Math.min(27, W * 0.058)) : Math.max(26, Math.min(34, W * 0.025));
-                    const bodySize = isPortrait ? Math.max(17, Math.min(22, W * 0.047)) : Math.max(24, Math.min(31, W * 0.023));
-                    const closingSize = isPortrait ? Math.max(21, Math.min(27, W * 0.058)) : Math.max(27, Math.min(35, W * 0.026));
+                    // 6. Messaggio Natalizio Responsivo (stesso font e stile 3D metallico/sticker del logo THE SMOKE FARM BCN)
+                    const maxTextW = isPortrait ? Math.min(W - 36, 520) : Math.min(W * 0.78, 900);
+                    const titleSize = isPortrait ? Math.max(38, Math.min(58, W * 0.125)) : Math.max(52, Math.min(76, W * 0.056));
+                    const leadSize = isPortrait ? Math.max(22, Math.min(29, W * 0.062)) : Math.max(28, Math.min(36, W * 0.027));
+                    const bodySize = isPortrait ? Math.max(20, Math.min(26, W * 0.054)) : Math.max(25, Math.min(33, W * 0.024));
+                    const closingSize = isPortrait ? Math.max(25, Math.min(34, W * 0.072)) : Math.max(32, Math.min(42, W * 0.032));
 
-                    let cursorY = avY + baseR + (isPortrait ? 46 : 52);
+                    let cursorY = avY + baseR + (isPortrait ? 44 : 48);
 
-                    // Titolo "BUONE FESTE"
+                    // Titolo "BUONE FESTE" (oro metallico come "THE"/"FARM"/"BCN")
                     const titleT0 = 1.05;
                     if (t >= titleT0) {
                         const p = Math.min(1, (t - titleT0) / 0.7);
@@ -627,17 +682,10 @@
 
                         ctx.save();
                         ctx.globalAlpha = alpha;
-                        ctx.font = `italic 600 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
-                        if ("letterSpacing" in ctx) ctx.letterSpacing = isPortrait ? "1.6px" : "2.4px";
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "top";
-                        ctx.fillStyle = "#f0cb85";
-                        ctx.shadowColor = "rgba(224, 180, 107, 0.75)";
-                        ctx.shadowBlur = 18;
-                        ctx.fillText(copy.title, avX, cursorY + yOff);
+                        drawLogoText(copy.title, avX, cursorY + yOff, titleSize, "gold");
                         ctx.restore();
                     }
-                    cursorY += titleSize * 1.18;
+                    cursorY += titleSize * 1.28;
 
                     // Divisore dorato con piccola stella al centro
                     const lineT0 = 1.35;
@@ -657,7 +705,7 @@
                         lineGrad.addColorStop(1, "rgba(224, 180, 107, 0)");
 
                         ctx.strokeStyle = lineGrad;
-                        ctx.lineWidth = 1.6;
+                        ctx.lineWidth = 1.8;
                         ctx.shadowColor = "#e0b46b";
                         ctx.shadowBlur = 10;
                         ctx.beginPath();
@@ -672,7 +720,7 @@
                     }
                     cursorY += isPortrait ? 24 : 26;
 
-                    // Messaggio principale + breve pausa + continuità
+                    // Messaggio principale + breve pausa (argento-fumo perlato come "SMOKE")
                     const msgT0 = 1.65;
                     if (t >= msgT0) {
                         const p = Math.min(1, (t - msgT0) / 0.75);
@@ -682,31 +730,23 @@
 
                         ctx.save();
                         ctx.globalAlpha = alpha;
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "top";
-                        ctx.fillStyle = "#f0cb85";
-                        ctx.shadowColor = "rgba(224, 180, 107, 0.75)";
-                        ctx.shadowBlur = 18;
-                        if ("letterSpacing" in ctx) ctx.letterSpacing = "0.9px";
 
-                        // Lead line (su mobile evita la parola orfana nell'ultima riga)
-                        ctx.font = `italic 600 ${leadSize}px "Cormorant Garamond", Georgia, serif`;
+                        ctx.font = `400 ${leadSize}px "Bangers", Impact, "Arial Black", sans-serif`;
+                        if ("letterSpacing" in ctx) ctx.letterSpacing = `${Math.max(1.2, leadSize * 0.055)}px`;
                         const leadText = isPortrait && ctx.measureText(copy.lead).width > maxTextW
                             ? copy.lead.replace(", ", ",\n")
                             : copy.lead;
-                        cursorY = drawCenteredWrapped(leadText, avX, cursorY + yOff, maxTextW, leadSize * 1.24);
+                        cursorY = drawLogoWrapped(leadText, avX, cursorY + yOff, maxTextW, leadSize, leadSize * 1.24, "smoke");
 
                         cursorY += isPortrait ? 12 : 14;
 
-                        // Body line (breve pausa, la macchina non si ferma mai)
-                        ctx.font = `italic 600 ${bodySize}px "Cormorant Garamond", Georgia, serif`;
-                        cursorY = drawCenteredWrapped(copy.body, avX, cursorY, maxTextW, bodySize * 1.26);
+                        cursorY = drawLogoWrapped(copy.body, avX, cursorY, maxTextW, bodySize, bodySize * 1.26, "smoke");
                         ctx.restore();
                     } else {
                         cursorY += leadSize * 1.3 + bodySize * 2.5 + 14;
                     }
 
-                    // Chiusura oro d'impatto
+                    // Chiusura oro metallico d'impatto (come "THE FARM BCN")
                     const closeT0 = 2.25;
                     if (t >= closeT0) {
                         const p = Math.min(1, (t - closeT0) / 0.75);
@@ -716,17 +756,12 @@
 
                         ctx.save();
                         ctx.globalAlpha = alpha;
-                        ctx.textAlign = "center";
-                        ctx.textBaseline = "top";
-                        ctx.font = `italic 600 ${closingSize}px "Cormorant Garamond", Georgia, serif`;
-                        if ("letterSpacing" in ctx) ctx.letterSpacing = "1.2px";
-                        ctx.fillStyle = "#f0cb85";
-                        ctx.shadowColor = "rgba(224, 180, 107, 0.75)";
-                        ctx.shadowBlur = 18;
+                        ctx.font = `400 ${closingSize}px "Bangers", Impact, "Arial Black", sans-serif`;
+                        if ("letterSpacing" in ctx) ctx.letterSpacing = `${Math.max(1.2, closingSize * 0.055)}px`;
                         const closingText = isPortrait && ctx.measureText(copy.closing).width > maxTextW
                             ? copy.closing.replace(". ", ".\n")
                             : copy.closing;
-                        drawCenteredWrapped(closingText, avX, cursorY + (isPortrait ? 14 : 16) + yOff, maxTextW, closingSize * 1.24);
+                        drawLogoWrapped(closingText, avX, cursorY + (isPortrait ? 14 : 16) + yOff, maxTextW, closingSize, closingSize * 1.2, "gold");
                         ctx.restore();
                     }
 
