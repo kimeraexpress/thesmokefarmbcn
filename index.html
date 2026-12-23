@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>The Smoke Farm BCN | Official Links</title>
     <link rel="icon" type="image/png" href="./assets/favicon.png">
+    <link rel="preload" as="image" href="./assets/logo-christmas.jpg">
     <link rel="preload" as="image" href="./assets/logo-badge.png">
     <link rel="stylesheet" href="./css/main.css">
     <link rel="stylesheet" href="./css/landing.css">
 </head>
 <body>
-    <!-- Intro Cinematic Animation (Canvas 60fps - 100% Compatibile con Risparmio Energetico iOS e Mobile) -->
-    <div id="intro-overlay" class="intro-overlay" aria-label="Intro Cinematic Video">
-        <canvas id="intro-canvas" class="intro-canvas" width="1920" height="1080"></canvas>
+    <!-- Intro Natalizia Animata (Canvas 60fps - 100% Compatibile con Risparmio Energetico iOS e Mobile) -->
+    <div id="intro-overlay" class="intro-overlay" aria-label="Intro Natalizia The Smoke Farm BCN">
+        <canvas id="intro-canvas" class="intro-canvas"></canvas>
     </div>
 
     <main id="landing-main" class="landing-container">
@@ -184,16 +185,38 @@
             } catch(e) {}
             applyLang(savedLang);
 
-            // --- Pure Cinematic Intro Animation Controller (Canvas 60fps - 100% Autoplay Immune da Blocchi OS) ---
+            // --- Intro Natalizia Luxury (Canvas 60fps Fullscreen Responsivo - 100% Autoplay anche in Risparmio Energetico iOS) ---
             const introOverlay = document.getElementById("intro-overlay");
             const introCanvas = document.getElementById("intro-canvas");
 
+            const INTRO_STORAGE_KEY = "tsf_intro_seen_xmas2026";
             let introDone = false;
+
+            const INTRO_COPY = {
+                it: {
+                    title: "BUONE FESTE",
+                    lead: "The Smoke Farm BCN vi augura Buone Feste.",
+                    body: "Solo una breve pausa natalizia:\nla macchina non si ferma mai.",
+                    closing: "Si riparte alla grande. Ci vediamo presto."
+                },
+                es: {
+                    title: "FELICES FIESTAS",
+                    lead: "The Smoke Farm BCN os desea Felices Fiestas.",
+                    body: "Solo una breve pausa navideña:\nla máquina nunca se detiene.",
+                    closing: "Volvemos más fuertes que nunca. Hasta pronto."
+                },
+                en: {
+                    title: "HAPPY HOLIDAYS",
+                    lead: "The Smoke Farm BCN wishes you Happy Holidays.",
+                    body: "Just a short holiday break:\nthe machine never stops.",
+                    closing: "Coming back stronger than ever. See you soon."
+                }
+            };
 
             function finishIntro() {
                 if (introDone) return;
                 introDone = true;
-                try { sessionStorage.setItem("tsf_intro_seen", "true"); } catch(e) {}
+                try { sessionStorage.setItem(INTRO_STORAGE_KEY, "true"); } catch(e) {}
                 document.body.style.overflow = "";
 
                 if (introOverlay) {
@@ -201,13 +224,13 @@
                     setTimeout(() => {
                         introOverlay.style.display = "none";
                         try { introOverlay.remove(); } catch(e) {}
-                    }, 500);
+                    }, 520);
                 }
             }
 
-            // Se l'utente ha già visto l'intro in questa sessione, salta subito
+            // Se l'utente ha già visto l'intro natalizia in questa sessione, salta subito
             try {
-                if (sessionStorage.getItem("tsf_intro_seen") === "true") {
+                if (sessionStorage.getItem(INTRO_STORAGE_KEY) === "true") {
                     if (introOverlay) introOverlay.remove();
                     document.body.style.overflow = "";
                     introDone = true;
@@ -218,110 +241,339 @@
                 document.body.style.overflow = "hidden";
 
                 const ctx = introCanvas.getContext("2d");
-                const W = 1920;
-                const H = 1080;
-                const DURATION = 5.5;
+                const copy = INTRO_COPY[savedLang] || INTRO_COPY.it;
+                const DURATION = 7.2;
 
                 const imgAvatar = new Image();
-                imgAvatar.src = "./assets/logo-badge.png";
+                imgAvatar.src = "./assets/logo-christmas.jpg";
 
-                function drawLightning(ctx, x1, y1, x2, y2, displacement, iterations, alpha, color = '#ffe49e') {
-                    if (iterations === 0) {
+                let W = window.innerWidth;
+                let H = window.innerHeight;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                function resizeCanvas() {
+                    W = window.innerWidth || 390;
+                    H = window.innerHeight || 844;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    introCanvas.width = Math.round(W * dpr);
+                    introCanvas.height = Math.round(H * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+                resizeCanvas();
+                window.addEventListener("resize", resizeCanvas);
+
+                // Particelle: neve cristallina + polvere d'oro natalizia
+                const particleCount = W < 600 ? 75 : 115;
+                const particles = [];
+                for (let i = 0; i < particleCount; i++) {
+                    const isGold = i % 3 === 0;
+                    const isDetailedFlake = !isGold && i % 5 === 0;
+                    particles.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        r: isGold ? (1.2 + Math.random() * 2.1) : (isDetailedFlake ? (4 + Math.random() * 4.5) : (1.1 + Math.random() * 2.8)),
+                        speedY: (isGold ? 0.025 : 0.04) + Math.random() * 0.075,
+                        driftAmp: 0.008 + Math.random() * 0.022,
+                        driftFreq: 0.6 + Math.random() * 1.4,
+                        phase: Math.random() * Math.PI * 2,
+                        rot: Math.random() * Math.PI,
+                        rotSpeed: (Math.random() - 0.5) * 0.9,
+                        alpha: 0.35 + Math.random() * 0.6,
+                        isGold,
+                        isDetailedFlake
+                    });
+                }
+
+                // Bokeh natalizio fuori fuoco sullo sfondo (luci calde oro e rubino profondo)
+                const bokehLights = [];
+                const bokehCount = W < 600 ? 12 : 18;
+                for (let i = 0; i < bokehCount; i++) {
+                    const palette = [
+                        "224, 180, 107",
+                        "255, 226, 148",
+                        "180, 42, 54",
+                        "42, 104, 68"
+                    ];
+                    bokehLights.push({
+                        x: Math.random(),
+                        y: Math.random(),
+                        r: 0.04 + Math.random() * 0.085,
+                        color: palette[i % palette.length],
+                        baseAlpha: i % 4 === 2 ? 0.08 : (i % 4 === 3 ? 0.06 : 0.09),
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.5 + Math.random() * 0.9
+                    });
+                }
+
+                // Disegna fiocco di neve stilizzato a 6 punte
+                function drawSnowflake(cx, cy, r, rot, alpha) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(rot);
+                    ctx.strokeStyle = `rgba(255, 250, 240, ${alpha})`;
+                    ctx.lineWidth = Math.max(0.8, r * 0.14);
+                    ctx.lineCap = "round";
+                    for (let i = 0; i < 6; i++) {
                         ctx.beginPath();
-                        ctx.moveTo(x1, y1);
-                        ctx.lineTo(x2, y2);
-                        ctx.strokeStyle = color;
-                        ctx.lineWidth = 2.5 * alpha;
-                        ctx.shadowColor = '#e0b46b';
-                        ctx.shadowBlur = 18 * alpha;
-                        ctx.globalAlpha = alpha;
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(0, -r);
+                        // Piccoli rametti
+                        ctx.moveTo(0, -r * 0.55);
+                        ctx.lineTo(-r * 0.28, -r * 0.8);
+                        ctx.moveTo(0, -r * 0.55);
+                        ctx.lineTo(r * 0.28, -r * 0.8);
                         ctx.stroke();
-                        ctx.globalAlpha = 1;
-                        return;
+                        ctx.rotate(Math.PI / 3);
                     }
-                    const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displacement;
-                    const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * displacement;
-                    drawLightning(ctx, x1, y1, midX, midY, displacement / 1.8, iterations - 1, alpha, color);
-                    drawLightning(ctx, midX, midY, x2, y2, displacement / 1.8, iterations - 1, alpha, color);
-                    if (iterations === 3 && Math.random() < 0.4) {
-                        const forkX = midX + (Math.random() - 0.5) * displacement * 1.5;
-                        const forkY = midY + (Math.random() - 0.5) * displacement * 1.5;
-                        drawLightning(ctx, midX, midY, forkX, forkY, displacement / 2.2, iterations - 1, alpha * 0.7, color);
+                    ctx.restore();
+                }
+
+                // Stella natalizia dorata a 8 punte
+                function drawStar(cx, cy, outerR, innerR, alpha, glow) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.globalAlpha = alpha;
+                    ctx.shadowColor = "#ffe28a";
+                    ctx.shadowBlur = glow;
+                    ctx.fillStyle = "#fff1c2";
+                    ctx.beginPath();
+                    for (let i = 0; i < 8; i++) {
+                        const angle = (i * Math.PI) / 4 - Math.PI / 2;
+                        const rad = i % 2 === 0 ? outerR : innerR;
+                        const px = Math.cos(angle) * rad;
+                        const py = Math.sin(angle) * rad;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
                     }
+                    ctx.closePath();
+                    ctx.fill();
+                    // Raggi cardinali sottili
+                    ctx.strokeStyle = `rgba(255, 232, 160, ${alpha * 0.7})`;
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.moveTo(-outerR * 1.45, 0);
+                    ctx.lineTo(outerR * 1.45, 0);
+                    ctx.moveTo(0, -outerR * 1.45);
+                    ctx.lineTo(0, outerR * 1.45);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Helper per text wrapping centrato sicuro su ogni schermo (rispetta \n espliciti)
+                function wrapLines(text, maxWidth) {
+                    const paragraphs = text.split("\n");
+                    const lines = [];
+                    for (let p = 0; p < paragraphs.length; p++) {
+                        const words = paragraphs[p].split(" ");
+                        let current = "";
+                        for (let i = 0; i < words.length; i++) {
+                            const test = current ? current + " " + words[i] : words[i];
+                            if (ctx.measureText(test).width > maxWidth && current) {
+                                lines.push(current);
+                                current = words[i];
+                            } else {
+                                current = test;
+                            }
+                        }
+                        if (current) lines.push(current);
+                    }
+                    return lines;
+                }
+
+                function drawCenteredWrapped(text, cx, startY, maxWidth, lineHeight) {
+                    const lines = wrapLines(text, maxWidth);
+                    for (let i = 0; i < lines.length; i++) {
+                        ctx.fillText(lines[i], cx, startY + i * lineHeight);
+                    }
+                    return startY + lines.length * lineHeight;
+                }
+
+                // Corona/ghirlanda natalizia elegante intorno all'anello del logo
+                function drawFestiveWreath(avX, avY, avR, alpha, t) {
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+
+                    // Anello di base smeraldo molto scuro e raffinato
+                    ctx.beginPath();
+                    ctx.arc(avX, avY, avR + 6, -Math.PI / 2 + 0.22, Math.PI * 1.5 - 0.22);
+                    ctx.strokeStyle = "rgba(22, 62, 38, 0.72)";
+                    ctx.lineWidth = Math.max(5, avR * 0.055);
+                    ctx.lineCap = "round";
+                    ctx.stroke();
+
+                    // Ciuffi di aghi di pino pieni e morbidi lungo l'anello
+                    const leafCount = 34;
+                    for (let i = 0; i < leafCount; i++) {
+                        const angle = (Math.PI * 2 * i) / leafCount - Math.PI / 2;
+                        const distFromTop = Math.abs(Math.atan2(Math.sin(angle + Math.PI / 2), Math.cos(angle + Math.PI / 2)));
+                        if (distFromTop < 0.22) continue;
+
+                        const bx = avX + Math.cos(angle) * (avR + 5);
+                        const by = avY + Math.sin(angle) * (avR + 5);
+                        const leafLen = Math.max(11, avR * 0.145);
+
+                        ctx.save();
+                        ctx.translate(bx, by);
+                        ctx.rotate(angle + Math.PI / 2);
+
+                        // Aghi doppi leggermente sfalsati per dare volume
+                        ctx.lineCap = "round";
+                        ctx.lineWidth = Math.max(1.6, avR * 0.017);
+                        ctx.strokeStyle = i % 2 === 0 ? "rgba(30, 88, 52, 0.92)" : "rgba(48, 122, 74, 0.88)";
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(-leafLen * 0.58, -leafLen * 0.65);
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(leafLen * 0.58, -leafLen * 0.65);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = "rgba(68, 146, 90, 0.55)";
+                        ctx.lineWidth = Math.max(1.0, avR * 0.011);
+                        ctx.beginPath();
+                        ctx.moveTo(0, -1);
+                        ctx.lineTo(-leafLen * 0.34, -leafLen * 0.82);
+                        ctx.moveTo(0, -1);
+                        ctx.lineTo(leafLen * 0.34, -leafLen * 0.82);
+                        ctx.stroke();
+
+                        ctx.restore();
+                    }
+
+                    // Micro-lucine natalizie calde + bacche rubino lungo la ghirlanda
+                    const lightCount = 14;
+                    for (let i = 0; i < lightCount; i++) {
+                        const angle = (Math.PI * 2 * i) / lightCount - Math.PI / 2;
+                        const distFromTop = Math.abs(Math.atan2(Math.sin(angle + Math.PI / 2), Math.cos(angle + Math.PI / 2)));
+                        if (distFromTop < 0.25) continue;
+
+                        const lx = avX + Math.cos(angle) * (avR + 9);
+                        const ly = avY + Math.sin(angle) * (avR + 9);
+                        const twinkle = 0.6 + 0.4 * Math.sin(t * 3.4 + i * 1.4);
+                        const isRuby = i % 3 === 0;
+                        const dotR = Math.max(2.6, avR * 0.028) * (isRuby ? 1.05 : (0.88 + 0.24 * twinkle));
+
+                        ctx.beginPath();
+                        ctx.arc(lx, ly, dotR, 0, Math.PI * 2);
+                        if (isRuby) {
+                            ctx.fillStyle = `rgba(210, 42, 56, ${0.9 + 0.1 * twinkle})`;
+                            ctx.shadowColor = "rgba(215, 45, 60, 0.85)";
+                            ctx.shadowBlur = 10;
+                        } else {
+                            ctx.fillStyle = `rgba(255, 234, 166, ${0.65 + 0.35 * twinkle})`;
+                            ctx.shadowColor = "#f0cb85";
+                            ctx.shadowBlur = 14 * twinkle;
+                        }
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
                 }
 
                 function renderFrame(t) {
+                    const isPortrait = H > W;
+                    const minDim = Math.min(W, H);
+
                     ctx.save();
                     ctx.clearRect(0, 0, W, H);
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = "high";
 
-                    // 1. Solid Black Base
+                    // 1. Sfondo invernale nero con caldissimo gradiente festivo molto discreto
                     ctx.fillStyle = "#000000";
                     ctx.fillRect(0, 0, W, H);
 
-                    // 2. Ambient Golden Smoke / Haze
-                    const smokeAlpha = Math.min(1, t / 1.5) * (t < 4.8 ? 1 : Math.max(0, 1 - (t - 4.8) / 0.7));
-                    if (smokeAlpha > 0) {
-                        for (let i = 0; i < 6; i++) {
-                            const angle = i * (Math.PI / 3) + t * 0.15;
-                            const dist = 140 + Math.sin(t * 1.2 + i) * 60;
-                            const cx = W / 2 + Math.cos(angle) * dist;
-                            const cy = 460 + Math.sin(angle) * dist * 0.5;
-                            const rad = 420 + Math.sin(t + i) * 50;
+                    const bgGrad = ctx.createRadialGradient(
+                        W / 2, H * 0.38, minDim * 0.05,
+                        W / 2, H * 0.45, Math.max(W, H) * 0.78
+                    );
+                    bgGrad.addColorStop(0, "rgba(42, 28, 12, 0.55)");
+                    bgGrad.addColorStop(0.45, "rgba(24, 10, 12, 0.35)");
+                    bgGrad.addColorStop(1, "rgba(0, 0, 0, 0.98)");
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, W, H);
 
-                            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-                            grad.addColorStop(0, `rgba(224, 180, 107, ${0.05 * smokeAlpha})`);
-                            grad.addColorStop(0.5, `rgba(184, 134, 11, ${0.02 * smokeAlpha})`);
-                            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    // 2. Luci bokeh natalizie fuori fuoco
+                    const globalFadeOut = t < 6.2 ? 1 : Math.max(0, 1 - (t - 6.2) / 1.0);
+                    for (let i = 0; i < bokehLights.length; i++) {
+                        const b = bokehLights[i];
+                        const pulse = 0.7 + 0.3 * Math.sin(t * b.speed + b.phase);
+                        const bx = b.x * W;
+                        const by = b.y * H;
+                        const br = b.r * minDim * 1.15;
+                        const g = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+                        g.addColorStop(0, `rgba(${b.color}, ${b.baseAlpha * pulse * globalFadeOut})`);
+                        g.addColorStop(0.6, `rgba(${b.color}, ${b.baseAlpha * 0.32 * pulse * globalFadeOut})`);
+                        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, br, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
 
-                            ctx.fillStyle = grad;
+                    // 3. Neve e polvere d'oro (dietro al logo e al testo per massima leggibilità)
+                    for (let i = 0; i < particles.length; i++) {
+                        const pt = particles[i];
+                        const py = ((pt.y + t * pt.speedY) % 1.12) - 0.06;
+                        const px = pt.x + Math.sin(t * pt.driftFreq + pt.phase) * pt.driftAmp;
+                        const sx = px * W;
+                        const sy = py * H;
+                        const twinkle = pt.isGold ? (0.45 + 0.55 * Math.sin(t * 3.8 + pt.phase)) : 1;
+                        const a = pt.alpha * twinkle * globalFadeOut;
+                        if (a <= 0.01) continue;
+
+                        if (pt.isGold) {
+                            ctx.save();
+                            ctx.fillStyle = `rgba(255, 224, 140, ${a})`;
+                            ctx.shadowColor = "#e0b46b";
+                            ctx.shadowBlur = 8;
                             ctx.beginPath();
-                            ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                            ctx.arc(sx, sy, pt.r, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.restore();
+                        } else if (pt.isDetailedFlake) {
+                            drawSnowflake(sx, sy, pt.r, pt.rot + t * pt.rotSpeed, a * 0.72);
+                        } else {
+                            ctx.fillStyle = `rgba(255, 252, 246, ${a * 0.65})`;
+                            ctx.beginPath();
+                            ctx.arc(sx, sy, pt.r, 0, Math.PI * 2);
                             ctx.fill();
                         }
                     }
 
-                    // 3. Lightning Arcs in Phase 1 (t = 0.2s to 1.5s) & occasional pulse at t = 2.6s
-                    if ((t >= 0.2 && t <= 1.5) || (t >= 2.5 && t <= 2.8)) {
-                        const strikeTime = (t >= 2.5) ? t - 2.5 : t - 0.2;
-                        const flash = Math.sin(strikeTime * 18);
-                        if (flash > 0.2) {
-                            const boltAlpha = Math.min(1, Math.max(0, flash)) * (t < 1.5 ? 1 : 0.7);
-                            drawLightning(ctx, 220, 120, W / 2 - 60, 420, 240, 5, boltAlpha, '#fff1cc');
-                            drawLightning(ctx, W - 260, 100, W / 2 + 70, 430, 250, 5, boltAlpha * 0.8, '#ffe28a');
-                            if (t > 0.6) {
-                                drawLightning(ctx, 350, 680, W - 350, 700, 190, 4, boltAlpha * 0.6, '#e0b46b');
-                            }
-                        }
-                    }
+                    // 4. Coordinate responsive del logo e del blocco testo
+                    const avX = W / 2;
+                    const baseR = isPortrait
+                        ? Math.min(W * 0.22, H * 0.135, 118)
+                        : Math.min(W * 0.115, H * 0.175, 160);
+                    const avY = isPortrait ? H * 0.31 : H * 0.33;
 
-                    // 4. Logo Avatar - Central High-Definition Focal Point
-                    const avatarT0 = 0.6;
+                    // 5. Logo Badge con Ghirlanda Natalizia e Stella Cometa
+                    const avatarT0 = 0.2;
                     if (t >= avatarT0) {
-                        const p = Math.min(1, (t - avatarT0) / 1.0);
-                        const ease = 1 + 2.5 * Math.pow(p - 1, 3) + 1.5 * Math.pow(p - 1, 2);
-                        const scale = 0.6 + 0.4 * Math.min(1, Math.max(0, ease));
-                        const alpha = Math.min(1, (t - avatarT0) / 0.4);
-
-                        const avX = W / 2;
-                        const avY = 460;
-                        const avR = 260 * scale;
+                        const p = Math.min(1, (t - avatarT0) / 0.9);
+                        const ease = 1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2);
+                        const scale = 0.65 + 0.35 * Math.min(1, Math.max(0, ease));
+                        const alpha = Math.min(1, (t - avatarT0) / 0.45) * globalFadeOut;
+                        const avR = baseR * scale;
 
                         ctx.save();
                         ctx.globalAlpha = alpha;
 
-                        // Golden Halo Back-glow
-                        const glowGrad = ctx.createRadialGradient(avX, avY, avR * 0.7, avX, avY, avR * 1.9);
-                        glowGrad.addColorStop(0, 'rgba(224, 180, 107, 0.50)');
-                        glowGrad.addColorStop(0.45, 'rgba(224, 180, 107, 0.16)');
-                        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                        // Alone dorato pulsante dietro il logo
+                        const haloPulse = 1 + 0.05 * Math.sin(t * 2.2);
+                        const glowGrad = ctx.createRadialGradient(avX, avY, avR * 0.65, avX, avY, avR * 2.05 * haloPulse);
+                        glowGrad.addColorStop(0, "rgba(224, 180, 107, 0.48)");
+                        glowGrad.addColorStop(0.45, "rgba(224, 180, 107, 0.15)");
+                        glowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
                         ctx.fillStyle = glowGrad;
                         ctx.beginPath();
-                        ctx.arc(avX, avY, avR * 1.9, 0, Math.PI * 2);
+                        ctx.arc(avX, avY, avR * 2.05 * haloPulse, 0, Math.PI * 2);
                         ctx.fill();
 
-                        // Draw Avatar Image with circular clipping
+                        // Ghirlanda natalizia con rametti di pino e lucine calde/rubino
+                        drawFestiveWreath(avX, avY, avR, Math.min(1, Math.max(0, (t - 0.5) / 0.5)) * globalFadeOut, t);
+
+                        // Immagine del logo ritagliata a cerchio
                         ctx.save();
                         ctx.beginPath();
                         ctx.arc(avX, avY, avR, 0, Math.PI * 2);
@@ -331,71 +583,148 @@
                         }
                         ctx.restore();
 
-                        // Golden Border Ring
+                        // Anello dorato luminoso
                         ctx.beginPath();
                         ctx.arc(avX, avY, avR, 0, Math.PI * 2);
-                        ctx.lineWidth = 8 * scale;
-                        ctx.strokeStyle = '#e0b46b';
-                        ctx.shadowColor = '#f0cb85';
-                        ctx.shadowBlur = 26;
+                        ctx.lineWidth = Math.max(3.5, avR * 0.035);
+                        ctx.strokeStyle = "#e0b46b";
+                        ctx.shadowColor = "#f0cb85";
+                        ctx.shadowBlur = 22;
                         ctx.stroke();
 
-                        // Orbiting electric spark on ring
-                        const sparkAngle = t * 4.2;
-                        const sx = avX + Math.cos(sparkAngle) * avR;
-                        const sy = avY + Math.sin(sparkAngle) * avR;
-                        ctx.beginPath();
-                        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
-                        ctx.fillStyle = '#ffffff';
-                        ctx.shadowColor = '#ffe28a';
-                        ctx.shadowBlur = 18;
-                        ctx.fill();
+                        // Stella dorata sopra la corona
+                        if (t >= 0.65) {
+                            const starP = Math.min(1, (t - 0.65) / 0.55);
+                            const starTwinkle = 0.88 + 0.18 * Math.sin(t * 4.5);
+                            const starOuter = Math.max(15, baseR * 0.2) * (0.6 + 0.4 * starP) * starTwinkle;
+                            const starY = avY - avR - Math.max(20, baseR * 0.2);
+                            drawStar(avX, starY, starOuter, starOuter * 0.34, starP * alpha, 22);
+                        }
 
                         ctx.restore();
                     }
 
-                    // 5. Subtitle Caption: "helping you pay the rent since 2018"
-                    const textT0 = 1.9;
-                    if (t >= textT0) {
-                        const p = Math.min(1, (t - textT0) / 0.8);
+                    // 6. Messaggio Natalizio Responsivo (grande e nitido su mobile e desktop)
+                    const maxTextW = isPortrait ? Math.min(W - 44, 520) : Math.min(W * 0.72, 820);
+                    const titleSize = isPortrait ? Math.max(28, Math.min(44, W * 0.092)) : Math.max(42, Math.min(62, W * 0.044));
+                    const leadSize = isPortrait ? Math.max(16, Math.min(20, W * 0.044)) : Math.max(21, Math.min(27, W * 0.02));
+                    const bodySize = isPortrait ? Math.max(15, Math.min(19, W * 0.04)) : Math.max(18, Math.min(23, W * 0.017));
+                    const closingSize = isPortrait ? Math.max(18, Math.min(23, W * 0.05)) : Math.max(22, Math.min(28, W * 0.021));
+
+                    let cursorY = avY + baseR + (isPortrait ? 48 : 54);
+
+                    // Titolo "BUONE FESTE"
+                    const titleT0 = 1.05;
+                    if (t >= titleT0) {
+                        const p = Math.min(1, (t - titleT0) / 0.7);
                         const ease = 1 - Math.pow(1 - p, 3);
-                        const alpha = Math.min(1, (t - textT0) / 0.5);
+                        const alpha = p * globalFadeOut;
+                        const yOff = (1 - ease) * 16;
 
                         ctx.save();
                         ctx.globalAlpha = alpha;
+                        ctx.font = `700 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "top";
+                        ctx.fillStyle = "#f4d48e";
+                        ctx.shadowColor = "rgba(224, 180, 107, 0.75)";
+                        ctx.shadowBlur = 22;
+                        ctx.fillText(copy.title, avX, cursorY + yOff);
+                        ctx.restore();
+                    }
+                    cursorY += titleSize * 1.15;
 
-                        // Glowing Divider Line
-                        const lineW = 380 * ease;
-                        const lineGrad = ctx.createLinearGradient(W / 2 - lineW / 2, 0, W / 2 + lineW / 2, 0);
-                        lineGrad.addColorStop(0, 'rgba(224, 180, 107, 0)');
-                        lineGrad.addColorStop(0.5, 'rgba(224, 180, 107, 0.85)');
-                        lineGrad.addColorStop(1, 'rgba(224, 180, 107, 0)');
+                    // Divisore dorato con piccola stella al centro
+                    const lineT0 = 1.35;
+                    if (t >= lineT0) {
+                        const p = Math.min(1, (t - lineT0) / 0.7);
+                        const ease = 1 - Math.pow(1 - p, 3);
+                        const halfW = Math.min(maxTextW * 0.44, 190) * ease;
+                        const alpha = p * globalFadeOut;
 
-                        ctx.beginPath();
-                        ctx.moveTo(W / 2 - lineW / 2, 785);
-                        ctx.lineTo(W / 2 + lineW / 2, 785);
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        const lineGrad = ctx.createLinearGradient(avX - halfW, 0, avX + halfW, 0);
+                        lineGrad.addColorStop(0, "rgba(224, 180, 107, 0)");
+                        lineGrad.addColorStop(0.42, "rgba(224, 180, 107, 0.9)");
+                        lineGrad.addColorStop(0.5, "rgba(255, 240, 195, 1)");
+                        lineGrad.addColorStop(0.58, "rgba(224, 180, 107, 0.9)");
+                        lineGrad.addColorStop(1, "rgba(224, 180, 107, 0)");
+
                         ctx.strokeStyle = lineGrad;
-                        ctx.lineWidth = 2;
-                        ctx.shadowColor = '#e0b46b';
-                        ctx.shadowBlur = 12;
+                        ctx.lineWidth = 1.6;
+                        ctx.shadowColor = "#e0b46b";
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.moveTo(avX - halfW, cursorY);
+                        ctx.lineTo(avX - 10, cursorY);
+                        ctx.moveTo(avX + 10, cursorY);
+                        ctx.lineTo(avX + halfW, cursorY);
                         ctx.stroke();
 
-                        // Typography
-                        ctx.font = 'italic 600 42px "Cormorant Garamond", Georgia, serif';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillStyle = '#f0cb85';
-                        ctx.shadowColor = 'rgba(224, 180, 107, 0.75)';
-                        ctx.shadowBlur = 18;
+                        drawStar(avX, cursorY, 6, 2.2, alpha, 10);
+                        ctx.restore();
+                    }
+                    cursorY += isPortrait ? 24 : 26;
 
-                        ctx.fillText('“helping you pay the rent since 2018”', W / 2, 835);
+                    // Messaggio principale + breve pausa + continuità
+                    const msgT0 = 1.65;
+                    if (t >= msgT0) {
+                        const p = Math.min(1, (t - msgT0) / 0.75);
+                        const ease = 1 - Math.pow(1 - p, 3);
+                        const alpha = p * globalFadeOut;
+                        const yOff = (1 - ease) * 14;
+
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "top";
+
+                        // Lead line (su mobile evita la parola orfana nell'ultima riga)
+                        ctx.font = `600 ${leadSize}px "DM Sans", system-ui, -apple-system, sans-serif`;
+                        ctx.fillStyle = "#f7f5f0";
+                        ctx.shadowColor = "rgba(0, 0, 0, 0.9)";
+                        ctx.shadowBlur = 10;
+                        const leadText = isPortrait && ctx.measureText(copy.lead).width > maxTextW
+                            ? copy.lead.replace(" vi augura ", "\nvi augura ").replace(" os desea ", "\nos desea ").replace(" wishes you ", "\nwishes you ")
+                            : copy.lead;
+                        cursorY = drawCenteredWrapped(leadText, avX, cursorY + yOff, maxTextW, leadSize * 1.38);
+
+                        cursorY += isPortrait ? 12 : 12;
+
+                        // Body line (breve pausa, la macchina non si ferma mai)
+                        ctx.font = `400 ${bodySize}px "DM Sans", system-ui, -apple-system, sans-serif`;
+                        ctx.fillStyle = "rgba(236, 228, 212, 0.92)";
+                        cursorY = drawCenteredWrapped(copy.body, avX, cursorY, maxTextW, bodySize * 1.44);
+                        ctx.restore();
+                    } else {
+                        cursorY += leadSize * 1.4 + bodySize * 2.8 + 12;
+                    }
+
+                    // Chiusura oro d'impatto
+                    const closeT0 = 2.25;
+                    if (t >= closeT0) {
+                        const p = Math.min(1, (t - closeT0) / 0.75);
+                        const ease = 1 - Math.pow(1 - p, 3);
+                        const alpha = p * globalFadeOut;
+                        const yOff = (1 - ease) * 12;
+
+                        ctx.save();
+                        ctx.globalAlpha = alpha;
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "top";
+                        ctx.font = `italic 700 ${closingSize}px "Cormorant Garamond", Georgia, serif`;
+                        ctx.fillStyle = "#f0cb85";
+                        ctx.shadowColor = "rgba(224, 180, 107, 0.75)";
+                        ctx.shadowBlur = 16;
+                        drawCenteredWrapped(copy.closing, avX, cursorY + (isPortrait ? 14 : 16) + yOff, maxTextW, closingSize * 1.28);
                         ctx.restore();
                     }
 
-                    // 6. Global Fade to Black at end (t = 4.8s to 5.5s)
-                    if (t >= 4.8) {
-                        const fadeP = (t - 4.8) / 0.7;
-                        ctx.fillStyle = `rgba(0, 0, 0, ${Math.min(1, fadeP)})`;
+                    // 7. Dissolvenza finale al nero verso la homepage (t = 6.2s -> 7.2s)
+                    if (t >= 6.2) {
+                        const fadeP = Math.min(1, (t - 6.2) / 1.0);
+                        ctx.fillStyle = `rgba(0, 0, 0, ${fadeP})`;
                         ctx.fillRect(0, 0, W, H);
                     }
 
@@ -418,7 +747,7 @@
                     requestAnimationFrame(animate);
                 }
 
-                // Avvio immediato e automatico incondizionato (funziona anche in Risparmio Energetico!)
+                // Avvio immediato e automatico incondizionato (funziona anche in Risparmio Energetico iOS!)
                 requestAnimationFrame(animate);
 
                 // Tocco o click sullo schermo permette lo skip rapido
@@ -432,10 +761,10 @@
                     }
                 });
 
-                // Timeout di massima sicurezza (6.0s)
+                // Timeout di massima sicurezza (7.8s)
                 setTimeout(() => {
                     if (!introDone) finishIntro();
-                }, 6000);
+                }, 7800);
             }
         })();
     </script>
