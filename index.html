@@ -192,27 +192,27 @@
             const introOverlay = document.getElementById("intro-overlay");
             const introCanvas = document.getElementById("intro-canvas");
 
-            const INTRO_STORAGE_KEY = "tsf_intro_seen_xmas2026_v2";
+            const INTRO_STORAGE_KEY = "tsf_intro_seen_xmas2026_v3";
             let introDone = false;
 
             const INTRO_COPY = {
                 it: {
                     title: "BUONE FESTE",
-                    lead: "The Smoke Farm BCN vi augura Buone Feste.",
-                    body: "Solo una breve pausa natalizia:\nla macchina non si ferma mai.",
-                    closing: "Si riparte alla grande. Ci vediamo presto."
+                    lead: "Grazie per questo anno insieme, da The Smoke Farm BCN.",
+                    body: "Ci prendiamo solo qualche giorno di pausa:",
+                    closing: "Si riparte più forti di prima. Stay tuned."
                 },
                 es: {
                     title: "FELICES FIESTAS",
-                    lead: "The Smoke Farm BCN os desea Felices Fiestas.",
-                    body: "Solo una breve pausa navideña:\nla máquina nunca se detiene.",
-                    closing: "Volvemos más fuertes que nunca. Hasta pronto."
+                    lead: "Gracias por este año juntos, de The Smoke Farm BCN.",
+                    body: "Nos tomamos solo unos días de pausa:",
+                    closing: "Volvemos más fuertes que antes. Stay tuned."
                 },
                 en: {
                     title: "HAPPY HOLIDAYS",
-                    lead: "The Smoke Farm BCN wishes you Happy Holidays.",
-                    body: "Just a short holiday break:\nthe machine never stops.",
-                    closing: "Coming back stronger than ever. See you soon."
+                    lead: "Thank you for this year together, from The Smoke Farm BCN.",
+                    body: "Just taking a few days off:",
+                    closing: "Coming back stronger than before. Stay tuned."
                 }
             };
 
@@ -611,7 +611,7 @@
                     const maxTextW = isPortrait ? Math.min(W - 36, 520) : Math.min(W * 0.76, 860);
                     const titleSize = isPortrait ? Math.max(30, Math.min(46, W * 0.098)) : Math.max(44, Math.min(64, W * 0.046));
                     const leadSize = isPortrait ? Math.max(21, Math.min(27, W * 0.058)) : Math.max(26, Math.min(34, W * 0.025));
-                    const bodySize = isPortrait ? Math.max(19, Math.min(24, W * 0.052)) : Math.max(24, Math.min(31, W * 0.023));
+                    const bodySize = isPortrait ? Math.max(17, Math.min(22, W * 0.047)) : Math.max(24, Math.min(31, W * 0.023));
                     const closingSize = isPortrait ? Math.max(21, Math.min(27, W * 0.058)) : Math.max(27, Math.min(35, W * 0.026));
 
                     let cursorY = avY + baseR + (isPortrait ? 46 : 52);
@@ -691,7 +691,7 @@
                         // Lead line (su mobile evita la parola orfana nell'ultima riga)
                         ctx.font = `italic 600 ${leadSize}px "Cormorant Garamond", Georgia, serif`;
                         const leadText = isPortrait && ctx.measureText(copy.lead).width > maxTextW
-                            ? copy.lead.replace(" vi augura ", "\nvi augura ").replace(" os desea ", "\nos desea ").replace(" wishes you ", "\nwishes you ")
+                            ? copy.lead.replace(", ", ",\n")
                             : copy.lead;
                         cursorY = drawCenteredWrapped(leadText, avX, cursorY + yOff, maxTextW, leadSize * 1.24);
 
