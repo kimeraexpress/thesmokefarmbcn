@@ -75,6 +75,7 @@ const TRANSLATIONS = {
         footer_signal: "SIGNAL",
         footer_threema: "THREEMA",
         footer_website: "SITO WEB",
+        view_only_footer: "🎄 SOLO VISUALIZZAZIONE · ORDINI RIAPERTI DOPO LE FESTE",
 
         // Categorie
         cat_ash: "ASH",
@@ -124,6 +125,7 @@ const TRANSLATIONS = {
         footer_signal: "SIGNAL",
         footer_threema: "THREEMA",
         footer_website: "SITIO WEB",
+        view_only_footer: "🎄 SOLO VISUALIZACIÓN · PEDIDOS ABIERTOS TRAS LAS FIESTAS",
 
         // Categorie
         cat_ash: "ASH",
@@ -173,6 +175,7 @@ const TRANSLATIONS = {
         footer_signal: "SIGNAL",
         footer_threema: "THREEMA",
         footer_website: "WEBSITE",
+        view_only_footer: "🎄 VIEW-ONLY MENU · ORDERS REOPEN AFTER THE HOLIDAYS",
 
         // Categorie
         cat_ash: "ASH",
@@ -996,9 +999,12 @@ function createProductModal(product, currentMediaIndex = 0) {
                 <small>${t("modal_all_prices")}</small>
                 ${allPricingHTML}
             </div>
-            <a href="${telegramOrderUrl}" target="_blank" rel="noopener noreferrer" class="modal-cta-btn">
+            ${window.TSF_HOLIDAY_VIEW_ONLY_MENU
+                ? `<div class="modal-cta-btn modal-cta-disabled">${t("view_only_footer")}</div>`
+                : `<a href="${telegramOrderUrl}" target="_blank" rel="noopener noreferrer" class="modal-cta-btn">
                 ${ICONS.telegram} ${t("modal_cta")}
-            </a>
+            </a>`
+            }
         </div>
     `;
 }
@@ -1024,16 +1030,19 @@ function renderTextMenuItem(product) {
         return `${tier.qty}/${priceStr}`;
     }).join(", ");
 
+    const isViewOnly = Boolean(window.TSF_HOLIDAY_VIEW_ONLY_MENU);
     const orderMsg = encodeURIComponent(`Ciao The Smoke Farm BCN! Vorrei ordinare: ${product.name}`);
     const telegramUrl = `https://t.me/smokefarmorder?text=${orderMsg}`;
+    const clickAttr = isViewOnly ? "" : `onclick="window.open('${telegramUrl}', '_blank', 'noopener')"`;
+    const orderTagHTML = isViewOnly ? "" : `<span class="menu-item-order-tag" title="Clicca per ordinare su Telegram">💬 Ordina</span>`;
 
     return `
-        <div class="menu-text-item ${isSoldOut ? 'menu-item-soldout' : ''}" data-product-id="${product.id}" onclick="window.open('${telegramUrl}', '_blank', 'noopener')">
+        <div class="menu-text-item ${isSoldOut ? 'menu-item-soldout' : ''} ${isViewOnly ? 'menu-item-view-only' : ''}" data-product-id="${product.id}" ${clickAttr}>
             <span class="menu-item-name">${product.name}</span>
             ${detailsText ? `<span class="menu-item-sep"> - </span><span class="menu-item-strains">${detailsText}</span>` : ''}
             ${pricesText ? `<span class="menu-item-sep"> - </span><span class="menu-item-prices">${pricesText}</span>` : ''}
             ${isSoldOut ? `<span class="menu-item-soldout-badge">ESAURITO / SOLD OUT</span>` : ''}
-            <span class="menu-item-order-tag" title="Clicca per ordinare su Telegram">💬 Ordina</span>
+            ${orderTagHTML}
         </div>
     `;
 }
@@ -1329,6 +1338,10 @@ function setupInteractions() {
 function renderFooter() {
     const footer = document.getElementById("catalog-footer");
     if (!footer) return;
+    if (window.TSF_HOLIDAY_VIEW_ONLY_MENU) {
+        footer.innerHTML = `<span class="catalog-viewonly-banner">${t("view_only_footer")}</span>`;
+        return;
+    }
     footer.innerHTML = `
         <a href="https://t.me/smokefarmorder" target="_blank" rel="noopener noreferrer" class="footer-btn">
             ${ICONS.telegram} ${t("footer_telegram")}

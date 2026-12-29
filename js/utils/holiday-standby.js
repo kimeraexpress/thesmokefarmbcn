@@ -7,6 +7,7 @@
  */
 (function () {
     const HOLIDAY_STANDBY_ACTIVE = true;
+    const HOLIDAY_ALLOW_MENU_VIEW = true;
 
     if (!HOLIDAY_STANDBY_ACTIVE) return;
     window.TSF_HOLIDAY_STANDBY = true;
@@ -16,24 +17,37 @@
     const isInPagesDir = /\/pages(\/|$)/i.test(window.location.pathname);
     const BASE_PATH = baseAttr ? baseAttr.replace(/\/+$/, "") : (isInPagesDir ? ".." : ".");
     const LOGO_URL = `${BASE_PATH}/assets/logo-christmas.jpg`;
+    const MENU_URL = `${BASE_PATH}/pages/catalogo.html`;
+    const isCatalogPage = /\/catalogo(\.html)?(\?|#|$)/i.test(window.location.pathname);
+
+    if (HOLIDAY_ALLOW_MENU_VIEW && isCatalogPage) {
+        window.TSF_HOLIDAY_VIEW_ONLY_MENU = true;
+        return;
+    }
 
     const COPY = {
         it: {
             title: "BUONE FESTE",
             message: "The Smoke Farm BCN<br>vi augura Buone Feste.",
             backSoon: "Back soon.",
+            menuCta: "VEDI IL MENU",
+            menuSub: "Solo visualizzazione · Ordini sospesi per le feste",
             legal: "The Smoke Farm BCN · Private Selection · 18+ Only"
         },
         es: {
             title: "FELICES FIESTAS",
             message: "The Smoke Farm BCN<br>os desea Felices Fiestas.",
             backSoon: "Back soon.",
+            menuCta: "VER EL MENÚ",
+            menuSub: "Solo visualización · Pedidos pausados por fiestas",
             legal: "The Smoke Farm BCN · Selección Privada · Solo +18"
         },
         en: {
             title: "HAPPY HOLIDAYS",
             message: "The Smoke Farm BCN<br>wishes you Happy Holidays.",
             backSoon: "Back soon.",
+            menuCta: "VIEW MENU",
+            menuSub: "View-only catalog · Orders paused for the holidays",
             legal: "The Smoke Farm BCN · Private Selection · 18+ Only"
         }
     };
@@ -269,13 +283,59 @@
         }
         .tsf-standby-backsoon {
             font-family: "Bangers", Impact, "Arial Black", sans-serif;
-            font-size: clamp(2.1rem, 8.2vw, 3rem);
+            font-size: clamp(2.0rem, 7.8vw, 2.85rem);
             line-height: 1.08;
-            margin: 0.45rem 0 0;
+            margin: 0.3rem 0 0;
+        }
+        .tsf-standby-menu-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.55rem;
+            margin-top: 0.75rem;
+        }
+        .tsf-standby-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            padding: 0.78rem 1.75rem;
+            border-radius: 999px;
+            border: 1.5px solid #e0b46b;
+            background: linear-gradient(135deg, rgba(224, 180, 107, 0.22) 0%, rgba(20, 17, 14, 0.92) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 0 24px rgba(224, 180, 107, 0.32), inset 0 1px 0 rgba(255, 244, 210, 0.22);
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+        .tsf-standby-menu-btn:hover,
+        .tsf-standby-menu-btn:active {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, rgba(224, 180, 107, 0.34) 0%, rgba(30, 24, 16, 0.96) 100%);
+            box-shadow: 0 0 34px rgba(224, 180, 107, 0.55), inset 0 1px 0 rgba(255, 244, 210, 0.32);
+        }
+        .tsf-standby-menu-btn svg {
+            color: #f3cf7c;
+            stroke: #f3cf7c;
+            filter: drop-shadow(0 0 6px rgba(224, 180, 107, 0.5));
+            flex-shrink: 0;
+        }
+        .tsf-standby-menu-label {
+            font-size: clamp(1.3rem, 5.2vw, 1.65rem);
+            line-height: 1;
+        }
+        .tsf-standby-menu-sub {
+            font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+            font-size: 0.74rem;
+            letter-spacing: 0.35px;
+            color: rgba(240, 203, 133, 0.72);
+            margin: 0;
         }
         .tsf-standby-footer {
             position: absolute;
-            bottom: calc(1.25rem + env(safe-area-inset-bottom));
+            bottom: calc(1.1rem + env(safe-area-inset-bottom));
             left: 0;
             right: 0;
             z-index: 3;
@@ -294,19 +354,36 @@
             0%, 100% { transform: translateX(-50%) scale(0.94); opacity: 0.9; }
             50% { transform: translateX(-50%) scale(1.1); opacity: 1; }
         }
-        @media (min-width: 768px) {
+        @media (max-height: 700px) {
+            .tsf-standby-content {
+                gap: 0.6rem;
+                padding: 1.5rem 1.25rem;
+            }
             .tsf-standby-logo {
-                width: 210px;
-                height: 210px;
+                width: 146px;
+                height: 146px;
             }
             .tsf-standby-halo {
-                width: 300px;
-                height: 300px;
+                width: 205px;
+                height: 205px;
+            }
+            .tsf-standby-badge-wrap {
+                margin-bottom: 0.35rem;
+            }
+        }
+        @media (min-width: 768px) {
+            .tsf-standby-logo {
+                width: 196px;
+                height: 196px;
+            }
+            .tsf-standby-halo {
+                width: 280px;
+                height: 280px;
             }
             .tsf-standby-star {
-                top: -38px;
-                width: 40px;
-                height: 40px;
+                top: -36px;
+                width: 38px;
+                height: 38px;
             }
         }
     `;
@@ -317,11 +394,21 @@
 
         let currentLang = "it";
         try {
-            const saved = localStorage.getItem("tsf_lang");
+            const saved = localStorage.getItem("tsf_lang") || localStorage.getItem("tsfbcn_lang");
             if (saved && COPY[saved]) currentLang = saved;
         } catch (e) {}
 
         const starSvg = `<svg viewBox="0 0 24 24" fill="#fff1c2" aria-hidden="true"><path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8Z"/></svg>`;
+        const menuIconSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><line x1="9" y1="11" x2="14" y2="11"></line></svg>`;
+        const menuActionHTML = HOLIDAY_ALLOW_MENU_VIEW ? `
+            <div class="tsf-standby-menu-wrap">
+                <a href="${MENU_URL}" class="tsf-standby-menu-btn" id="tsf-standby-menu-btn">
+                    ${menuIconSvg}
+                    <span class="tsf-standby-menu-label" id="tsf-standby-menu-label"></span>
+                </a>
+                <p class="tsf-standby-menu-sub" id="tsf-standby-menu-sub"></p>
+            </div>
+        ` : "";
 
         const overlay = document.createElement("div");
         overlay.id = "tsf-holiday-standby";
@@ -358,6 +445,7 @@
 
                 <p class="tsf-standby-message" id="tsf-standby-message"></p>
                 <p class="tsf-standby-backsoon" id="tsf-standby-backsoon"></p>
+                ${menuActionHTML}
             </div>
 
             <footer class="tsf-standby-footer" id="tsf-standby-footer"></footer>
@@ -397,6 +485,10 @@
             setLogoText(document.getElementById("tsf-standby-title"), dict.title, "gold");
             setLogoLines(document.getElementById("tsf-standby-message"), dict.message, "smoke");
             setLogoText(document.getElementById("tsf-standby-backsoon"), dict.backSoon, "gold");
+            const menuLabel = document.getElementById("tsf-standby-menu-label");
+            const menuSub = document.getElementById("tsf-standby-menu-sub");
+            if (menuLabel) setLogoText(menuLabel, dict.menuCta, "gold");
+            if (menuSub) menuSub.textContent = dict.menuSub;
             document.getElementById("tsf-standby-footer").textContent = dict.legal;
 
             overlay.querySelectorAll(".tsf-standby-lang-btn").forEach((btn) => {
@@ -404,6 +496,7 @@
             });
             try {
                 localStorage.setItem("tsf_lang", lang);
+                localStorage.setItem("tsfbcn_lang", lang);
             } catch (e) {}
         }
 

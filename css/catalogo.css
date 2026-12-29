@@ -846,3 +846,34 @@
         flex-shrink: 0;
     }
 }
+
+.menu-item-view-only {
+    cursor: default;
+}
+
+.menu-item-view-only:hover {
+    transform: none;
+}
+
+.catalog-viewonly-banner {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--accent);
+    text-align: center;
+    padding: 0.35rem 0.75rem;
+    line-height: 1.35;
+}
+
+.modal-cta-disabled {
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid var(--border-highlight);
+    cursor: default;
+    pointer-events: none;
+}
